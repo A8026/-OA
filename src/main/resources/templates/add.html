@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>添加学生</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+<body>
+<h2>添加学生</h2>
+<form id="addStudentForm">
+    姓名：<input type="text" id="name" required><br><br>
+    年龄：<input type="number" id="age" required><br><br>
+    <button type="button" onclick="addStudent()">提交</button>
+    <button type="reset">重置</button>
+</form>
+
+<script>
+    function addStudent() {
+        let name = document.getElementById("name").value;
+        let age = document.getElementById("age").value;
+
+        if (!name || !age) {
+            alert("请填写完整信息");
+            return;
+        }
+
+        axios.post('/students', {name: name, age: age})
+            .then(() => {
+                alert("添加成功");
+                document.getElementById("addStudentForm").reset();
+            })
+            .catch(err => {
+                alert("添加失败: " + err.response.data.message);
+            });
+    }
+</script>
+</body>
+</html>

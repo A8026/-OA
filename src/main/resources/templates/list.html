@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>学生列表（分页+模糊查询+删除）</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        table { border-collapse: collapse; width: 60%; margin-top: 20px; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+        th { background-color: #f2f2f2; }
+        button { margin: 5px; }
+        input { padding: 5px; }
+    </style>
+</head>
+<body>
+<h2>学生列表（分页 + 模糊查询 + 删除）</h2>
+
+<input type="text" id="keyword" placeholder="输入姓名关键字搜索">
+<button onclick="resetSearch()">重置</button>
+<button onclick="loadStudents()">搜索</button>
+
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>姓名</th>
+        <th>年龄</th>
+        <th>操作</th>
+    </tr>
+    </thead>
+    <tbody id="studentTableBody"></tbody>
+</table>
+
+<div style="margin-top: 10px;">
+    <button onclick="prevPage()">上一页</button>
+    <button onclick="nextPage()">下一页</button>
+    <span id="pageInfo"></span>
+</div>
+
+<script>
+    let page = 0;
+    const size = 5;
+    let totalPages = 0;
+
+    function loadStudents() {
+        let keyword = document.getElementById("keyword").value.trim();
+        let url = keyword
+            ? `/students/search?keyword=${keyword}&page=${page}&size=${size}`
+            : `/students/page?page=${page}&size=${size}`;
+
+        axios.get(url)
+            .then(res => {
+                let data = keyword ? res.data.data.records : res.data.data.content;
+                totalPages = keyword ? res.data.data.totalPages : res.data.data.totalPages;
+                let tbody = document.getElementById("studentTableBody");
+                tbody.innerHTML = "";
+                data.forEach(student => {
+                    let row = `<tr>
+                        <td>${student.id}</td>
+                        <td>${student.name}</td>
+                        <td>${student.age}</td>
+                        <td>
+                            <button onclick="deleteStudent(${student.id})">删除</button>
+                        </td>
+                    </tr>`;
+                    tbody.innerHTML += row;
+                });
+                document.getElementById("pageInfo").innerText = `当前第 ${page + 1} 页 / 总共 ${totalPages} 页`;
+            })
+            .catch(err => {
+                alert("加载数据失败：" + err);
+            });
+    }
+
+    function deleteStudent(id) {
+        if (confirm("确认删除该学生吗？")) {
+            axios.delete(`/students/${id}`)
+                .then(() => {
+                    alert("删除成功");
+                    loadStudents();
+                })
+                .catch(err => {
+                    alert("删除失败：" + err);
+                });
+        }
+    }
+
+    function prevPage() {
+        if (page > 0) {
+            page--;
+            loadStudents();
+        } else {
+            alert("已经是第一页");
+        }
+    }
+
+    function nextPage() {
+        if (page + 1 < totalPages) {
+            page++;
+            loadStudents();
+        } else {
+            alert("已经是最后一页");
+        }
+    }
+
+    function resetSearch() {
+        document.getElementById("keyword").value = "";
+        page = 0;
+        loadStudents();
+    }
+
+    window.onload = loadStudents;
+</script>
+</body>
+</html>
